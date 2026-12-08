@@ -46,7 +46,7 @@ export function ProductCard({
             fill
             sizes={sizes}
             className={cn(
-              "object-cover transition-[opacity,transform,filter] duration-700 ease-out-expo",
+              "object-cover transition-[opacity,transform,filter] duration-600 ease-out-expo",
               product.hoverImage && "group-hover:scale-[1.04] group-hover:opacity-0 group-hover:blur-[2px]",
             )}
           />
