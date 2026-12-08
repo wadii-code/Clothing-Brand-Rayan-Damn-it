@@ -7,6 +7,8 @@ import { PACK_CATEGORY } from "./pack";
 import type { Product } from "./types";
 
 const PRODUCT_COLUMNS = "id, slug, name, description, price, main_image, hover_image, category, sizes";
+// Optional column: only selected if the database has been migrated (see supabase/add-rack-image.sql).
+const PRODUCT_COLUMNS_WITH_RACK = `${PRODUCT_COLUMNS}, rack_image`;
 
 type ProductRow = {
   id: string;
@@ -16,6 +18,7 @@ type ProductRow = {
   price: number | string;
   main_image: string;
   hover_image: string | null;
+  rack_image?: string | null;
   category: string;
   sizes: string[] | null;
 };
@@ -29,6 +32,7 @@ function toProduct(row: ProductRow): Product {
     price: Number(row.price),
     mainImage: row.main_image,
     hoverImage: row.hover_image,
+    rackImage: row.rack_image ?? null,
     category: row.category,
     sizes: row.sizes ?? [],
   };
@@ -62,13 +66,22 @@ const fetchProducts = unstable_cache(
       return DEMO_PRODUCTS;
     }
 
-    const { data, error } = await supabase
+    // Try the optional rack_image column first; databases that haven't run the migration get the
+    // base columns so the storefront keeps working unchanged.
+    let result = await supabase
       .from("products")
-      .select(PRODUCT_COLUMNS)
+      .select(PRODUCT_COLUMNS_WITH_RACK)
       .order("created_at", { ascending: true });
 
-    if (error) throw new Error(`Failed to load products: ${error.message}`);
-    return sortForDrop((data as ProductRow[]).map(toProduct));
+    if (result.error) {
+      result = (await supabase
+        .from("products")
+        .select(PRODUCT_COLUMNS)
+        .order("created_at", { ascending: true })) as unknown as typeof result;
+    }
+
+    if (result.error) throw new Error(`Failed to load products: ${result.error.message}`);
+    return sortForDrop((result.data as ProductRow[]).map(toProduct));
   },
   [PRODUCTS_TAG],
   { revalidate: 60, tags: [PRODUCTS_TAG] },

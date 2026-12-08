@@ -7,6 +7,7 @@ import { cn, formatPrice } from "@/lib/format";
 import { isPack } from "@/lib/pack";
 import { useCheckout } from "../checkout/checkout-provider";
 import { PackGiftNotice } from "../pack/pack-gift";
+import { SizeRecommender } from "./size-recommender";
 
 export function ProductPurchase({ product }: { product: Product }) {
   const { openCheckout } = useCheckout();
@@ -58,6 +59,15 @@ export function ProductPurchase({ product }: { product: Product }) {
               }}
             />
           )}
+          <SizeRecommender
+            sizes={product.sizes}
+            category={product.category}
+            onSelect={(recommended) => {
+              setSize(recommended);
+              if (pack) setPantsSize(recommended);
+              setNeedsSize(false);
+            }}
+          />
         </div>
       )}
 

@@ -6,6 +6,8 @@ export type Product = {
   price: number;
   mainImage: string;
   hoverImage: string | null;
+  // Optional transparent side-profile cut-out for the rack. Falls back to mainImage when absent.
+  rackImage?: string | null;
   category: string;
   sizes: string[];
 };
